@@ -1,0 +1,141 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "069eaf53-b8cb-487a-bb77-f9d62c198155",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "tables": {
+    "throwaway_addresses": {
+      "name": "throwaway_addresses",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "address": {
+          "name": "address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "mailbox_id": {
+          "name": "mailbox_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "target_mailbox_id": {
+          "name": "target_mailbox_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch() * 1000)"
+        }
+      },
+      "indexes": {
+        "throwaway_addresses_address_unique": {
+          "name": "throwaway_addresses_address_unique",
+          "columns": [
+            "address"
+          ],
+          "isUnique": true
+        },
+        "throwaway_addresses_mailbox_id_unique": {
+          "name": "throwaway_addresses_mailbox_id_unique",
+          "columns": [
+            "mailbox_id"
+          ],
+          "isUnique": true
+        },
+        "throwaway_addresses_creator_idx": {
+          "name": "throwaway_addresses_creator_idx",
+          "columns": [
+            "created_by_user_id",
+            "created_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "throwaway_addresses_mailbox_id_mailboxes_id_fk": {
+          "name": "throwaway_addresses_mailbox_id_mailboxes_id_fk",
+          "tableFrom": "throwaway_addresses",
+          "tableTo": "mailboxes",
+          "columnsFrom": [
+            "mailbox_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "throwaway_addresses_target_mailbox_id_mailboxes_id_fk": {
+          "name": "throwaway_addresses_target_mailbox_id_mailboxes_id_fk",
+          "tableFrom": "throwaway_addresses",
+          "tableTo": "mailboxes",
+          "columnsFrom": [
+            "target_mailbox_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "throwaway_addresses_created_by_user_id_users_id_fk": {
+          "name": "throwaway_addresses_created_by_user_id_users_id_fk",
+          "tableFrom": "throwaway_addresses",
+          "tableTo": "users",
+          "columnsFrom": [
+            "created_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}
