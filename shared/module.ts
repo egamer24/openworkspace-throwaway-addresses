@@ -1,10 +1,10 @@
 /**
  * The module's id, repeated by its three halves: `ThrowawayAddresses()` (its
- * migrations are recorded as `modules/throwaway-addresses/…`, so it never
+ * migrations are recorded as `modules/throwaways/…`, so it never
  * changes), the Worker's `WorkspaceModule.name` and the browser's
  * `ClientModule.name`.
  */
-export const THROWAWAY_MODULE = "throwaway-addresses";
+export const THROWAWAY_MODULE = "throwaways";
 
 /** What an app (an MCP client) may do with the person's own throwaways. */
 export const THROWAWAY_READ_SCOPE = "throwaway_addresses.read";
