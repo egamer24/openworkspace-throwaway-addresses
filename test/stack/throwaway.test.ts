@@ -18,6 +18,7 @@ let adminId = "";
 let samId = "";
 let samPrimaryId = "";
 let teamInboxId = "";
+let teamId = "";
 
 const throwawaySchema = z.object({
   id: z.string(),
@@ -174,7 +175,7 @@ beforeAll(async () => {
     },
   });
 
-  const { teamId } = z.object({ teamId: z.string() }).parse(team.body);
+  teamId = z.object({ teamId: z.string() }).parse(team.body).teamId;
 
   const inbox = await call(adminCookie, "/api/admin/mailboxes", {
     method: "POST",
@@ -376,8 +377,8 @@ describe("throwaway addresses", () => {
       adminCookie,
       `/api/admin/teams/person/${samId}`,
       {
-        method: "PUT",
-        json: { teamIds: [] },
+        method: "PATCH",
+        json: { add: [], remove: [teamId] },
       }
     );
 

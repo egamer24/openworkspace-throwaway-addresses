@@ -4,15 +4,13 @@ import {
   createId,
   createMailboxAddress,
   deleteMailboxAddress,
-  mailboxAccess,
   mailboxAddressSql,
-  mailboxes,
   oauthScope,
   requireAuth,
-  users,
   zValidator,
 } from "@open-workspace/core/module";
 import type { AppEnv, Database } from "@open-workspace/core/module";
+import { mailboxAccess, mailboxes, users } from "@open-workspace/core/schema";
 import { and, count, desc, eq, isNull, notExists } from "drizzle-orm";
 import { Hono } from "hono";
 import type { Context } from "hono";
@@ -26,8 +24,6 @@ import {
 } from "../shared/module";
 import { throwawayAddresses } from "./schema";
 import { throwawayLocalPart } from "./words";
-
-type Defer = (task: Promise<unknown>) => void;
 
 type Row = typeof throwawayAddresses.$inferSelect;
 
@@ -105,13 +101,8 @@ function createAlias(
       delivery: "alias",
       aliasOf: target.id,
     },
-    c.get("user").id,
-    defer(c)
+    c.get("user").id
   );
-}
-
-function defer(c: Context<AppEnv>): Defer {
-  return (task) => c.executionCtx.waitUntil(task);
 }
 
 function ownRow(db: Database, userId: string, id: string) {
@@ -146,7 +137,7 @@ function retry(c: Context<AppEnv>) {
  * alias through core. Mail to the address is then refused like any unknown
  * address. False if core didn't delete it; the row keeps its alias then.
  */
-async function turnOff(env: Env, db: Database, row: Row, later: Defer) {
+async function turnOff(env: Env, db: Database, row: Row) {
   if (!row.mailboxId) return true;
 
   await db
@@ -154,7 +145,7 @@ async function turnOff(env: Env, db: Database, row: Row, later: Defer) {
     .set({ mailboxId: null })
     .where(eq(throwawayAddresses.id, row.id));
 
-  const result = await deleteMailboxAddress(env, db, row.mailboxId, later);
+  const result = await deleteMailboxAddress(env, db, row.mailboxId);
 
   if (result === "deleted") return true;
 
@@ -207,7 +198,7 @@ async function turnOn(c: Context<AppEnv>, db: Database, row: Row) {
 
   if (!updated) {
     // Deleted or turned on meanwhile: the alias just made has no row.
-    await deleteMailboxAddress(c.env, db, created.mailboxId, defer(c));
+    await deleteMailboxAddress(c.env, db, created.mailboxId);
 
     return retry(c);
   }
@@ -300,7 +291,7 @@ const throwawayRoutes = new Hono<AppEnv>()
         if (row) return c.json({ ok: true as const, address: view(row) }, 201);
 
         // oxlint-disable-next-line eslint/no-await-in-loop -- as above
-        await deleteMailboxAddress(c.env, db, created.mailboxId, defer(c));
+        await deleteMailboxAddress(c.env, db, created.mailboxId);
       }
 
       return apiError(c, 409, "CONFLICT", "No free address found; try again");
@@ -332,7 +323,7 @@ const throwawayRoutes = new Hono<AppEnv>()
       }
 
       if (input.enabled === false && row.mailboxId) {
-        if (!(await turnOff(c.env, db, row, defer(c)))) return retry(c);
+        if (!(await turnOff(c.env, db, row))) return retry(c);
 
         row = { ...row, mailboxId: null };
       }
@@ -346,7 +337,7 @@ const throwawayRoutes = new Hono<AppEnv>()
 
     if (!row) return notFound(c);
 
-    if (!(await turnOff(c.env, db, row, defer(c)))) return retry(c);
+    if (!(await turnOff(c.env, db, row))) return retry(c);
 
     await db
       .delete(throwawayAddresses)
@@ -360,7 +351,7 @@ const throwawayRoutes = new Hono<AppEnv>()
  * longer active or may no longer send from its target, with its alias if it
  * is on. Its label goes with it; nothing of it is kept.
  */
-export async function dropLostThrowaways(env: Env, later: Defer) {
+export async function dropLostThrowaways(env: Env) {
   const db = createDb(env.DB);
 
   const lost = await db
@@ -390,7 +381,7 @@ export async function dropLostThrowaways(env: Env, later: Defer) {
   await Promise.all(
     lost.map((row) =>
       row.mailboxId
-        ? deleteMailboxAddress(env, db, row.mailboxId, later)
+        ? deleteMailboxAddress(env, db, row.mailboxId)
         : db.delete(throwawayAddresses).where(eq(throwawayAddresses.id, row.id))
     )
   );

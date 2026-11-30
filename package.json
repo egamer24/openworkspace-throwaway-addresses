@@ -36,8 +36,7 @@
     "lint": "oxlint",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "db:generate": "drizzle-kit generate",
-    "core:pack": "bun scripts/pack-core.ts"
+    "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
     "@tanstack/react-query": "5.107.1",
@@ -53,8 +52,8 @@
     "@alchemy.run/test": "2.0.0-beta.85",
     "@effect/platform-bun": "4.1.3",
     "@effect/platform-node": "4.1.3",
-    "@open-workspace/core": "file:.core/open-workspace-core.tgz",
-    "@open-workspace/email": "file:.core/open-workspace-email.tgz",
+    "@open-workspace/core": "0.5.0",
+    "@open-workspace/email": "0.5.0",
     "@oxlint/plugins": "1.93.0",
     "@types/bun": "1.4.4",
     "@types/node": "26.6.6",
@@ -68,6 +67,6 @@
     "ultracite": "8.1.1"
   },
   "peerDependencies": {
-    "@open-workspace/core": ">=0.4.3"
+    "@open-workspace/core": ">=0.5.0"
   }
 }

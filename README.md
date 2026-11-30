@@ -11,12 +11,10 @@ address.
 
 ## Compatibility
 
-**Requires `@open-workspace/core` 0.4.3 or later**, meaning the first release
-after 0.4.2. The module uses `createMailboxAddress`, `deleteMailboxAddress` and
-`hooks.mailboxAccessChanged`, which reached core's `master` in
-iivankin/openworkspace@a8f3245. 0.4.2, the latest release on npm today, doesn't
-have them. `package.json` declares the requirement as the peer dependency
-`"@open-workspace/core": ">=0.4.3"`.
+**Requires `@open-workspace/core` 0.5.0 or later.** The module uses
+`createMailboxAddress`, `deleteMailboxAddress` and
+`hooks.mailboxAccessChanged`, which first shipped in 0.5.0. `package.json`
+declares this as the peer dependency `"@open-workspace/core": ">=0.5.0"`.
 
 You also need the mail module, `@open-workspace/email`. Without it nothing
 receives mail at any address.
@@ -162,19 +160,6 @@ MCP tools: `list_throwaway_addresses` (read), `create_throwaway_address`,
 `set_throwaway_address_enabled` and `delete_throwaway_address` (write).
 
 ## Developing
-
-Until core 0.4.3 is on npm, the dev dependencies on `@open-workspace/core` and
-`@open-workspace/email` point at tarballs in `.core/` (gitignored). To build
-them from an installed checkout of iivankin/openworkspace at a8f3245 or later,
-run:
-
-```sh
-bun scripts/pack-core.ts ../openworkspace
-bun install
-```
-
-Once core 0.4.3 is published, set both dev dependencies to it and delete
-`scripts/pack-core.ts`.
 
 ```sh
 bun run typecheck
