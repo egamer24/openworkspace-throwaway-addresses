@@ -30,8 +30,8 @@
   "scripts": {
     "dev": "ALLOW_MOCK_AUTH=true alchemy dev dev.run.ts",
     "test": "bun run test:unit && bun run test:stack",
-    "test:unit": "bun test ./test/unit",
-    "test:stack": "bun test --preload ./test/stack/setup.ts --timeout 60000 ./test/stack",
+    "test:unit": "bun test --preload @open-workspace/core/testing/workers-module ./test/unit",
+    "test:stack": "bun test --preload @open-workspace/core/testing/workers-module --preload ./test/stack/setup.ts --timeout 60000 ./test/stack",
     "typecheck": "tsc",
     "lint": "oxlint",
     "format": "oxfmt",
